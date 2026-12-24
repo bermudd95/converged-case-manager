@@ -4,7 +4,15 @@ Multi-source incident intake, correlation, case timelines, and evidence export f
 
 ## Status
 
-**Frame only (v0.1)** — shell, navigation, module placeholders, and design system. Core intake, correlation, timeline, and export modules come next.
+**v0.2 — Intake module live**
+
+- Shell + dark SOC design system
+- In-memory case store
+- Multi-source intake: badge access, POS/transaction, camera flags, investigator notes
+- Active case selector + event list
+- Demo case seeded on first load
+
+Next: Correlation · Timeline · Evidence export
 
 ## Stack
 
@@ -24,14 +32,16 @@ Premium dark SOC aesthetic:
 | mist    | `#8b939e` | Secondary text   |
 | brick   | `#c45c4a` | Accent / status  |
 
-## Planned modules
+## Modules
 
-1. **Intake** — badge, POS, camera flags, investigator notes
-2. **Correlation** — time/identity/location linking
-3. **Timeline** — ordered case narrative
-4. **Cases** — list + detail
-5. **Evidence export** — structured package for Legal / HR / LE
-6. **Access control** — RBAC for investigators and reviewers
+| Module | Status |
+|--------|--------|
+| Intake | **Live** — badge, POS, camera, notes → active case |
+| Correlation | Planned — time / identity / location linking |
+| Timeline | Planned — ordered case narrative |
+| Cases | Placeholder nav |
+| Evidence export | Planned |
+| Access control | Planned |
 
 ## Local development
 
@@ -47,4 +57,4 @@ npm run preview
 
 ## Intent
 
-Portfolio project that encodes real multi-source investigation workflow. Not for production use.
+Portfolio project that encodes real multi-source investigation workflow. Synthetic demo data only. Not for production use.

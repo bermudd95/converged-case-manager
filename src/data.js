@@ -1,5 +1,5 @@
 /**
- * CaseFrame — in-memory data model (Intake MVP)
+ * CaseFrame — in-memory data model
  * Synthetic / demo data only. Not for production use.
  */
 
@@ -15,6 +15,20 @@ export const EVENT_LABELS = {
   [EVENT_TYPES.POS]: 'POS / Transaction',
   [EVENT_TYPES.CAMERA]: 'Camera Flag',
   [EVENT_TYPES.NOTE]: 'Investigator Note',
+}
+
+export const CASE_STATUS = {
+  OPEN: 'open',
+  CLOSED: 'closed',
+  CLEARED: 'cleared',
+}
+
+export const CASE_OUTCOMES = {
+  SUBSTANTIATED: 'substantiated',
+  UNFOUNDED: 'unfounded',
+  INCONCLUSIVE: 'inconclusive',
+  REFERRED: 'referred',
+  OTHER: 'other',
 }
 
 /** @type {{ cases: Array, activeCaseId: string | null }} */
@@ -35,9 +49,13 @@ export function listCases() {
   return [...store.cases].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 }
 
+export function getCaseById(caseId) {
+  return store.cases.find((c) => c.id === caseId) || null
+}
+
 export function getActiveCase() {
   if (!store.activeCaseId) return null
-  return store.cases.find((c) => c.id === store.activeCaseId) || null
+  return getCaseById(store.activeCaseId)
 }
 
 export function setActiveCase(caseId) {
@@ -51,13 +69,53 @@ export function createCase({ title = 'New Case', severity = 'medium' } = {}) {
     id: uid('case'),
     title,
     severity,
-    status: 'open',
+    status: CASE_STATUS.OPEN,
+    outcome: null,
+    outcomeNotes: null,
+    closedAt: null,
     events: [],
     createdAt: now,
     updatedAt: now,
   }
   store.cases.unshift(c)
   store.activeCaseId = c.id
+  return c
+}
+
+export function updateCase(caseId, patch) {
+  const c = getCaseById(caseId)
+  if (!c) return null
+  if (patch.title != null) c.title = String(patch.title).trim() || c.title
+  if (patch.severity != null) c.severity = patch.severity
+  if (patch.status != null) c.status = patch.status
+  c.updatedAt = new Date().toISOString()
+  return c
+}
+
+/**
+ * Clear / close a case with outcome and notes.
+ * @param {string} caseId
+ * @param {{ outcome: string, outcomeNotes?: string, status?: string }} input
+ */
+export function clearCase(caseId, { outcome, outcomeNotes = '', status = CASE_STATUS.CLEARED } = {}) {
+  const c = getCaseById(caseId)
+  if (!c) return null
+  c.status = status === CASE_STATUS.CLOSED ? CASE_STATUS.CLOSED : CASE_STATUS.CLEARED
+  c.outcome = outcome || CASE_OUTCOMES.OTHER
+  c.outcomeNotes = String(outcomeNotes || '').trim() || null
+  c.closedAt = new Date().toISOString()
+  c.updatedAt = c.closedAt
+  return c
+}
+
+export function reopenCase(caseId) {
+  const c = getCaseById(caseId)
+  if (!c) return null
+  c.status = CASE_STATUS.OPEN
+  c.outcome = null
+  c.outcomeNotes = null
+  c.closedAt = null
+  c.updatedAt = new Date().toISOString()
   return c
 }
 
@@ -86,6 +144,12 @@ export function addEvent(input) {
 
 export function getEventsForActiveCase() {
   const c = getActiveCase()
+  if (!c) return []
+  return [...c.events].sort((a, b) => a.timestamp.localeCompare(b.timestamp))
+}
+
+export function getEventsForCase(caseId) {
+  const c = getCaseById(caseId)
   if (!c) return []
   return [...c.events].sort((a, b) => a.timestamp.localeCompare(b.timestamp))
 }

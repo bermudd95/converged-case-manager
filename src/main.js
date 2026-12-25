@@ -1,10 +1,11 @@
 import './style.css'
 import { mountIntake } from './intake.js'
 import { mountTimeline } from './timeline.js'
+import { mountCorrelation } from './correlation.js'
 
 /**
  * CaseFrame — Converged Investigations Case Manager
- * v0.3 — Intake + Timeline live.
+ * v0.4 — Intake + Timeline + Correlation
  */
 
 const app = document.querySelector('#app')
@@ -31,11 +32,12 @@ function shell(activeView = 'intake') {
               <span class="text-mist text-[10px] uppercase tracking-widest">Converged Investigations</span>
             </div>
           </div>
-          <nav class="flex items-center gap-6">
+          <nav class="flex items-center gap-5 sm:gap-6">
             ${nav('cases', 'Cases')}
             ${nav('intake', 'Intake')}
             ${nav('timeline', 'Timeline')}
-            <span class="text-mist/40 text-xs font-mono hidden sm:inline">v0.3 · timeline</span>
+            ${nav('correlation', 'Correlation')}
+            <span class="text-mist/40 text-xs font-mono hidden sm:inline">v0.4</span>
           </nav>
         </div>
       </header>
@@ -65,18 +67,24 @@ function shell(activeView = 'intake') {
       mountIntake(view)
       return
     }
-
     if (name === 'timeline') {
       mountTimeline(view)
       return
     }
-
+    if (name === 'correlation') {
+      mountCorrelation(view)
+      return
+    }
     if (name === 'cases') {
       view.innerHTML = `
         <h1 class="text-2xl font-semibold text-steel tracking-tight">Cases</h1>
-        <p class="mt-2 text-sm text-mist">Case list and detail views — next iteration. Use <strong class="text-steel">Intake</strong> to create cases and <strong class="text-steel">Timeline</strong> for the ordered narrative.</p>
+        <p class="mt-2 text-sm text-mist">
+          Case list and detail views — next iteration. Use
+          <strong class="text-steel">Intake</strong>,
+          <strong class="text-steel">Timeline</strong>, and
+          <strong class="text-steel">Correlation</strong> on the active case.
+        </p>
       `
-      return
     }
   }
 

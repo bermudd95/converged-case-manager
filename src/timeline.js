@@ -1,6 +1,6 @@
 /**
  * CaseFrame — Timeline module
- * Ordered case narrative with source tags, type filters, and case context.
+ * Ordered case narrative with source tags, type filters, and inter-event gaps.
  */
 
 import {
@@ -20,6 +20,14 @@ const TYPE_STYLE = {
   [EVENT_TYPES.NOTE]: 'border-border-strong text-mist',
 }
 
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&')
+    .replace(/</g, '<')
+    .replace(/>/g, '>')
+    .replace(/"/g, '"')
+}
+
 function formatWhen(iso) {
   try {
     const d = new Date(iso)
@@ -34,6 +42,17 @@ function formatWhen(iso) {
   } catch {
     return iso
   }
+}
+
+function fmtDelta(ms) {
+  const sec = Math.round(Math.abs(ms) / 1000)
+  if (sec < 60) return `${sec}s`
+  const min = Math.floor(sec / 60)
+  const rem = sec % 60
+  if (min < 60) return rem ? `${min}m ${rem}s` : `${min}m`
+  const hr = Math.floor(min / 60)
+  const m = min % 60
+  return m ? `${hr}h ${m}m` : `${hr}h`
 }
 
 function payloadLines(type, payload) {
@@ -63,10 +82,7 @@ function payloadLines(type, payload) {
         p.confidence && `Confidence: ${p.confidence}`,
       ].filter(Boolean)
     case EVENT_TYPES.NOTE:
-      return [
-        p.author && `Author: ${p.author}`,
-        p.text && String(p.text),
-      ].filter(Boolean)
+      return [p.author && `Author: ${p.author}`, p.text && String(p.text)].filter(Boolean)
     default:
       return Object.entries(p).map(([k, v]) => `${k}: ${v}`)
   }
@@ -82,9 +98,16 @@ export function mountTimeline(root) {
     const cases = listCases()
     const allEvents = getEventsForActiveCase()
     const events =
-      filterType === 'all'
-        ? allEvents
-        : allEvents.filter((e) => e.type === filterType)
+      filterType === 'all' ? allEvents : allEvents.filter((e) => e.type === filterType)
+
+    let spanLabel = '—'
+    if (allEvents.length >= 2) {
+      const first = new Date(allEvents[0].timestamp)
+      const last = new Date(allEvents[allEvents.length - 1].timestamp)
+      spanLabel = fmtDelta(last - first)
+    } else if (allEvents.length === 1) {
+      spanLabel = 'single event'
+    }
 
     const filterBtn = (id, label) => {
       const on = filterType === id
@@ -100,7 +123,7 @@ export function mountTimeline(root) {
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
             <h1 class="text-2xl font-semibold text-steel tracking-tight">Timeline</h1>
-            <p class="mt-1 text-sm text-mist">Chronological narrative of events on the active case.</p>
+            <p class="mt-1 text-sm text-mist">Chronological narrative with source tags and gaps between events.</p>
           </div>
           <div class="flex flex-col sm:items-end gap-2">
             <label class="text-[10px] uppercase tracking-widest text-mist">Active case</label>
@@ -111,7 +134,9 @@ export function mountTimeline(root) {
                   : cases
                       .map(
                         (c) =>
-                          `<option value="${c.id}" ${c.id === active?.id ? 'selected' : ''}>${escapeHtml(c.title)} (${c.events.length})</option>`
+                          `<option value="${c.id}" ${c.id === active?.id ? 'selected' : ''}>
+                            ${escapeHtml(c.title)} (${c.events.length})
+                          </option>`
                       )
                       .join('')
               }
@@ -142,6 +167,10 @@ export function mountTimeline(root) {
             <div class="text-[10px] uppercase tracking-widest text-mist">Events</div>
             <div class="text-steel font-mono">${allEvents.length}</div>
           </div>
+          <div>
+            <div class="text-[10px] uppercase tracking-widest text-mist">Span</div>
+            <div class="text-steel font-mono">${escapeHtml(spanLabel)}</div>
+          </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -164,8 +193,18 @@ export function mountTimeline(root) {
                     const tag = EVENT_LABELS[e.type] || e.type
                     const tagCls = TYPE_STYLE[e.type] || 'border-border text-mist'
                     const lines = payloadLines(e.type, e.payload)
+                    let gapHtml = ''
+                    if (i > 0) {
+                      const prev = events[i - 1]
+                      const delta = new Date(e.timestamp) - new Date(prev.timestamp)
+                      gapHtml = `
+                        <div class="pl-6 py-2 text-[10px] font-mono text-mist/70 tracking-wide">
+                          + ${escapeHtml(fmtDelta(delta))} since previous
+                        </div>`
+                    }
                     return `
-                  <li class="relative pl-6 pb-8 last:pb-0">
+                  ${gapHtml}
+                  <li class="relative pl-6 pb-6 last:pb-0">
                     <span class="absolute -left-1.5 top-1.5 h-3 w-3 rounded-full border-2 border-brick bg-ink"></span>
                     <div class="rounded-lg border border-border bg-panel/80 p-4 hover:border-border-strong transition-colors">
                       <div class="flex flex-wrap items-center gap-2 mb-2">
@@ -187,14 +226,10 @@ export function mountTimeline(root) {
       </div>
     `
 
-    const caseSelect = root.querySelector('#tl-case')
-    if (caseSelect) {
-      caseSelect.addEventListener('change', () => {
-        const id = caseSelect.value
-        if (id) setActiveCase(id)
-        render()
-      })
-    }
+    root.querySelector('#tl-case')?.addEventListener('change', (e) => {
+      if (e.target.value) setActiveCase(e.target.value)
+      render()
+    })
 
     root.querySelectorAll('[data-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -205,12 +240,4 @@ export function mountTimeline(root) {
   }
 
   render()
-}
-
-function escapeHtml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&')
-    .replace(/</g, '<')
-    .replace(/>/g, '>')
-    .replace(/"/g, '"')
 }

@@ -1,18 +1,18 @@
 # CaseFrame — Converged Investigations Case Manager
 
-Multi-source incident intake, timelines, and correlation for investigators who work badge access, POS/transaction, camera, and note data together.
+Multi-source incident intake, timelines, correlation, case disposition, and evidence packages for investigators who work badge access, POS/transaction, camera, and note data together.
 
 ## Status
 
-**v0.4 — Intake · Timeline · Correlation**
+**v0.5 — full core workflow**
 
 - Shell + dark SOC design system
 - In-memory case store + demo seed
+- **Cases** — search, status/severity filters, add, open, clear with outcome + result notes, reopen
 - **Intake** — badge, POS, camera, notes → active case
-- **Timeline** — chronological narrative, source tags, filters, inter-event gaps, case span
-- **Correlation** — time proximity, shared identifiers, location/zone overlap, adjustable window
-
-Next: Cases list · Evidence export
+- **Timeline** — chronological narrative, gaps, span
+- **Correlation** — time / identity / location leads
+- **Export** — JSON + Markdown packages (metadata, events, correlation links)
 
 ## Stack
 
@@ -34,20 +34,30 @@ Next: Cases list · Evidence export
 
 | Module | Status |
 |--------|--------|
+| Cases | **Live** — search, filter, add, clear/outcome, reopen |
 | Intake | **Live** |
-| Timeline | **Live** (gaps + span) |
-| Correlation | **Live** (time / identity / place) |
-| Cases | Placeholder |
-| Evidence export | Planned |
+| Timeline | **Live** |
+| Correlation | **Live** |
+| Evidence export | **Live** — JSON + Markdown |
 
-## Correlation rules (current)
+## Case disposition
+
+When clearing a case you record:
+
+- **Outcome** — substantiated · unfounded · inconclusive · referred · other
+- **Disposition** — cleared or closed
+- **Result notes** — free-text findings / referral summary
+
+Cases can be reopened (outcome fields reset).
+
+## Correlation rules
 
 Links are **candidate leads**, not confirmed causation:
 
-1. **Time proximity** — events within a configurable window (default 15 minutes); tighter pairs score higher
-2. **Shared identifiers** — matching badge, associate, terminal, or camera IDs
-3. **Location / zone overlap** — shared tokens between badge `location` and camera `zone`
-4. **Cross-source pairs** — different event types inside the time window
+1. Time proximity (configurable window, default 15 minutes)
+2. Shared identifiers (badge, associate, terminal, camera)
+3. Location / zone token overlap
+4. Cross-source pairs inside the window
 
 ## Local development
 
@@ -63,4 +73,4 @@ npm run preview
 
 ## Intent
 
-Portfolio project encoding multi-source investigation workflow. Synthetic demo data only. Not for production use.
+Portfolio project encoding multi-source investigation workflow. Synthetic demo data only. Not for production evidentiary use.

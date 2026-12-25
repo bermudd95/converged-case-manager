@@ -1,9 +1,10 @@
 import './style.css'
 import { mountIntake } from './intake.js'
+import { mountTimeline } from './timeline.js'
 
 /**
  * CaseFrame — Converged Investigations Case Manager
- * v0.2 — Intake module live; correlation / timeline next.
+ * v0.3 — Intake + Timeline live.
  */
 
 const app = document.querySelector('#app')
@@ -34,7 +35,7 @@ function shell(activeView = 'intake') {
             ${nav('cases', 'Cases')}
             ${nav('intake', 'Intake')}
             ${nav('timeline', 'Timeline')}
-            <span class="text-mist/40 text-xs font-mono hidden sm:inline">v0.2 · intake</span>
+            <span class="text-mist/40 text-xs font-mono hidden sm:inline">v0.3 · timeline</span>
           </nav>
         </div>
       </header>
@@ -65,18 +66,15 @@ function shell(activeView = 'intake') {
       return
     }
 
-    if (name === 'cases') {
-      view.innerHTML = `
-        <h1 class="text-2xl font-semibold text-steel tracking-tight">Cases</h1>
-        <p class="mt-2 text-sm text-mist">Case list and detail views — next iteration. Use <strong class="text-steel">Intake</strong> to create cases and add events.</p>
-      `
+    if (name === 'timeline') {
+      mountTimeline(view)
       return
     }
 
-    if (name === 'timeline') {
+    if (name === 'cases') {
       view.innerHTML = `
-        <h1 class="text-2xl font-semibold text-steel tracking-tight">Timeline</h1>
-        <p class="mt-2 text-sm text-mist">Ordered case narrative with source tags — builds on Intake events. Coming next.</p>
+        <h1 class="text-2xl font-semibold text-steel tracking-tight">Cases</h1>
+        <p class="mt-2 text-sm text-mist">Case list and detail views — next iteration. Use <strong class="text-steel">Intake</strong> to create cases and <strong class="text-steel">Timeline</strong> for the ordered narrative.</p>
       `
       return
     }

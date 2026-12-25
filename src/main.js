@@ -2,15 +2,17 @@ import './style.css'
 import { mountIntake } from './intake.js'
 import { mountTimeline } from './timeline.js'
 import { mountCorrelation } from './correlation.js'
+import { mountCases } from './cases.js'
+import { mountExport } from './export.js'
 
 /**
  * CaseFrame — Converged Investigations Case Manager
- * v0.4 — Intake + Timeline + Correlation
+ * v0.5 — Intake · Timeline · Correlation · Cases · Export
  */
 
 const app = document.querySelector('#app')
 
-function shell(activeView = 'intake') {
+function shell(activeView = 'cases') {
   const nav = (id, label) => {
     const isActive = activeView === id
     const cls = isActive
@@ -22,8 +24,8 @@ function shell(activeView = 'intake') {
   app.innerHTML = `
     <div class="min-h-screen flex flex-col bg-ink bg-grid">
       <header class="border-b border-border bg-panel/80 backdrop-blur-sm sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-          <div class="flex items-center gap-3">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3 shrink-0">
             <div class="w-7 h-7 rounded border border-border-strong flex items-center justify-center">
               <span class="text-brick text-xs font-mono font-bold tracking-tight">CF</span>
             </div>
@@ -32,12 +34,13 @@ function shell(activeView = 'intake') {
               <span class="text-mist text-[10px] uppercase tracking-widest">Converged Investigations</span>
             </div>
           </div>
-          <nav class="flex items-center gap-5 sm:gap-6">
+          <nav class="flex items-center gap-3 sm:gap-5 overflow-x-auto">
             ${nav('cases', 'Cases')}
             ${nav('intake', 'Intake')}
             ${nav('timeline', 'Timeline')}
             ${nav('correlation', 'Correlation')}
-            <span class="text-mist/40 text-xs font-mono hidden sm:inline">v0.4</span>
+            ${nav('export', 'Export')}
+            <span class="text-mist/40 text-xs font-mono hidden md:inline">v0.5</span>
           </nav>
         </div>
       </header>
@@ -63,29 +66,11 @@ function shell(activeView = 'intake') {
         : 'text-mist hover:text-steel transition-colors text-sm'
     })
 
-    if (name === 'intake') {
-      mountIntake(view)
-      return
-    }
-    if (name === 'timeline') {
-      mountTimeline(view)
-      return
-    }
-    if (name === 'correlation') {
-      mountCorrelation(view)
-      return
-    }
-    if (name === 'cases') {
-      view.innerHTML = `
-        <h1 class="text-2xl font-semibold text-steel tracking-tight">Cases</h1>
-        <p class="mt-2 text-sm text-mist">
-          Case list and detail views — next iteration. Use
-          <strong class="text-steel">Intake</strong>,
-          <strong class="text-steel">Timeline</strong>, and
-          <strong class="text-steel">Correlation</strong> on the active case.
-        </p>
-      `
-    }
+    if (name === 'cases') return mountCases(view)
+    if (name === 'intake') return mountIntake(view)
+    if (name === 'timeline') return mountTimeline(view)
+    if (name === 'correlation') return mountCorrelation(view)
+    if (name === 'export') return mountExport(view)
   }
 
   app.querySelectorAll('[data-nav]').forEach((btn) => {
@@ -95,4 +80,4 @@ function shell(activeView = 'intake') {
   show(activeView)
 }
 
-shell('intake')
+shell('cases')

@@ -4,10 +4,11 @@ import { mountTimeline } from './timeline.js'
 import { mountCorrelation } from './correlation.js'
 import { mountCases } from './cases.js'
 import { mountExport } from './export.js'
+import { mountLinks } from './links.js'
 
 /**
  * CaseFrame — Converged Investigations Case Manager
- * v0.6 — localStorage persistence + Cases → Export
+ * v0.7 — Link analysis entity graph
  */
 
 const app = document.querySelector('#app')
@@ -34,13 +35,14 @@ function shell(activeView = 'cases') {
               <span class="text-mist text-[10px] uppercase tracking-widest">Converged Investigations</span>
             </div>
           </div>
-          <nav class="flex items-center gap-3 sm:gap-5 overflow-x-auto">
+          <nav class="flex items-center gap-3 sm:gap-4 overflow-x-auto">
             ${nav('cases', 'Cases')}
             ${nav('intake', 'Intake')}
             ${nav('timeline', 'Timeline')}
             ${nav('correlation', 'Correlation')}
+            ${nav('links', 'Links')}
             ${nav('export', 'Export')}
-            <span class="text-mist/40 text-xs font-mono hidden md:inline">v0.6</span>
+            <span class="text-mist/40 text-xs font-mono hidden md:inline">v0.7</span>
           </nav>
         </div>
       </header>
@@ -70,6 +72,7 @@ function shell(activeView = 'cases') {
     if (name === 'intake') return mountIntake(view)
     if (name === 'timeline') return mountTimeline(view)
     if (name === 'correlation') return mountCorrelation(view)
+    if (name === 'links') return mountLinks(view)
     if (name === 'export') return mountExport(view)
   }
 

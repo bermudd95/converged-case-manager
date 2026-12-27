@@ -15,25 +15,31 @@ Multi-source incident intake, timelines, correlation, case disposition, and evid
 
 ## Screenshots
 
-Captured from the live deploy (v0.6).
+From the live deploy ([converged-case-manager.vercel.app](https://converged-case-manager.vercel.app)).
 
 ### Cases
 
-![Cases list — search, filter, open, export, clear](docs/screenshots/01-cases.png)
+Search, filter, open, export, and clear with outcome notes.
+
+![Cases list](docs/screenshots/01-cases.PNG)
 
 ### Timeline
 
-![Timeline — chronological events with inter-event gaps](docs/screenshots/02-timeline.png)
+Chronological narrative with source tags and inter-event gaps.
+
+![Timeline](docs/screenshots/02-timeline.PNG)
 
 ### Correlation
 
-![Correlation — time, identity, and location candidate links](docs/screenshots/03-correlation.png)
+Candidate links by time proximity, shared identifiers, and location/zone overlap.
+
+![Correlation](docs/screenshots/03-correlation.PNG)
 
 ### Intake
 
-![Intake — badge, POS, camera, and note forms](docs/screenshots/04-intake.png)
+Badge, POS/transaction, camera flag, and investigator note forms.
 
-> If images are missing after clone, add the PNGs under `docs/screenshots/` (see `docs/screenshots/README.md`).
+![Intake](docs/screenshots/04-intake.PNG)
 
 ## Stack
 

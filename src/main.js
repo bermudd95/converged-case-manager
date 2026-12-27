@@ -7,7 +7,7 @@ import { mountExport } from './export.js'
 
 /**
  * CaseFrame — Converged Investigations Case Manager
- * v0.5 — Intake · Timeline · Correlation · Cases · Export
+ * v0.6 — localStorage persistence + Cases → Export
  */
 
 const app = document.querySelector('#app')
@@ -40,7 +40,7 @@ function shell(activeView = 'cases') {
             ${nav('timeline', 'Timeline')}
             ${nav('correlation', 'Correlation')}
             ${nav('export', 'Export')}
-            <span class="text-mist/40 text-xs font-mono hidden md:inline">v0.5</span>
+            <span class="text-mist/40 text-xs font-mono hidden md:inline">v0.6</span>
           </nav>
         </div>
       </header>
@@ -66,7 +66,7 @@ function shell(activeView = 'cases') {
         : 'text-mist hover:text-steel transition-colors text-sm'
     })
 
-    if (name === 'cases') return mountCases(view)
+    if (name === 'cases') return mountCases(view, { onNavigate: show })
     if (name === 'intake') return mountIntake(view)
     if (name === 'timeline') return mountTimeline(view)
     if (name === 'correlation') return mountCorrelation(view)

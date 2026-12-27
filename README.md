@@ -1,17 +1,16 @@
 # CaseFrame — Converged Investigations Case Manager
 
-Multi-source incident intake, timelines, correlation, case disposition, and evidence packages for investigators who work badge access, POS/transaction, camera, and note data together.
+Multi-source incident intake, timelines, correlation, link analysis, case disposition, and evidence packages for investigators who work badge access, POS/transaction, camera, and note data together.
 
 **Live demo:** [https://converged-case-manager.vercel.app](https://converged-case-manager.vercel.app)
 
 ## Status
 
-**v0.6**
+**v0.7**
 
-- **localStorage persistence** — cases, events, outcomes, and active selection survive refresh
-- **Cases → Export** — Export action on each row sets the active case and opens the Export view
-- **Reset demo data** — clear browser store and reseed the demo case
-- Full workflow: Cases · Intake · Timeline · Correlation · Export
+- Cases · Intake · Timeline · Correlation · **Links** · Export
+- **Link analysis** — entity graph (badge, associate, terminal, camera, place) from event co-occurrence and place-token overlap
+- localStorage persistence · Cases → Export · reset demo data
 
 ## Screenshots
 
@@ -19,25 +18,17 @@ From the live deploy ([converged-case-manager.vercel.app](https://converged-case
 
 ### Cases
 
-Search, filter, open, export, and clear with outcome notes.
-
 ![Cases list](docs/screenshots/01-cases.PNG)
 
 ### Timeline
-
-Chronological narrative with source tags and inter-event gaps.
 
 ![Timeline](docs/screenshots/02-timeline.PNG)
 
 ### Correlation
 
-Candidate links by time proximity, shared identifiers, and location/zone overlap.
-
 ![Correlation](docs/screenshots/03-correlation.PNG)
 
 ### Intake
-
-Badge, POS/transaction, camera flag, and investigator note forms.
 
 ![Intake](docs/screenshots/04-intake.PNG)
 
@@ -64,45 +55,30 @@ Badge, POS/transaction, camera flag, and investigator note forms.
 | Cases | **Live** — search, filter, add, clear/outcome, reopen, export |
 | Intake | **Live** |
 | Timeline | **Live** |
-| Correlation | **Live** |
+| Correlation | **Live** — time / identity / place leads |
+| Links | **Live** — entity co-occurrence graph |
 | Evidence export | **Live** — JSON + Markdown |
+
+## Link analysis
+
+Entities are extracted from event payloads. Edges form when identifiers appear in the same event or when place strings share tokens (e.g. “Stockroom B” and “Stockroom B exit”). Treat as investigative leads, not confirmed relationships.
+
+## Correlation rules
+
+1. Time proximity (default 15-minute window)
+2. Shared identifiers (badge, associate, terminal, camera)
+3. Location / zone token overlap
+4. Cross-source pairs inside the window
 
 ## Persistence
 
 Key: `caseframe_v1` in `localStorage`.
-
-- Loads on startup
-- Saves after create, event add, clear, reopen, active-case change
-- First visit (empty store) seeds the demo case
-- **Reset demo data** on the Cases view wipes the key and reseeds
-
-## Case disposition
-
-When clearing a case you record:
-
-- **Outcome** — substantiated · unfounded · inconclusive · referred · other
-- **Disposition** — cleared or closed
-- **Result notes** — free-text findings / referral summary
-
-## Correlation rules
-
-Links are **candidate leads**, not confirmed causation:
-
-1. Time proximity (configurable window, default 15 minutes)
-2. Shared identifiers (badge, associate, terminal, camera)
-3. Location / zone token overlap
-4. Cross-source pairs inside the window
 
 ## Local development
 
 ```bash
 npm install
 npm run dev
-```
-
-```bash
-npm run build
-npm run preview
 ```
 
 ## Intent

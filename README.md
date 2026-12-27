@@ -2,6 +2,8 @@
 
 Multi-source incident intake, timelines, correlation, case disposition, and evidence packages for investigators who work badge access, POS/transaction, camera, and note data together.
 
+**Live demo:** [https://converged-case-manager.vercel.app](https://converged-case-manager.vercel.app)
+
 ## Status
 
 **v0.6**
@@ -10,6 +12,28 @@ Multi-source incident intake, timelines, correlation, case disposition, and evid
 - **Cases → Export** — Export action on each row sets the active case and opens the Export view
 - **Reset demo data** — clear browser store and reseed the demo case
 - Full workflow: Cases · Intake · Timeline · Correlation · Export
+
+## Screenshots
+
+Captured from the live deploy (v0.6).
+
+### Cases
+
+![Cases list — search, filter, open, export, clear](docs/screenshots/01-cases.png)
+
+### Timeline
+
+![Timeline — chronological events with inter-event gaps](docs/screenshots/02-timeline.png)
+
+### Correlation
+
+![Correlation — time, identity, and location candidate links](docs/screenshots/03-correlation.png)
+
+### Intake
+
+![Intake — badge, POS, camera, and note forms](docs/screenshots/04-intake.png)
+
+> If images are missing after clone, add the PNGs under `docs/screenshots/` (see `docs/screenshots/README.md`).
 
 ## Stack
 

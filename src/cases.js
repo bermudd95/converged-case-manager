@@ -1,6 +1,6 @@
 /**
  * CaseFrame — Cases list module
- * Search, filter, add, open, and clear cases with outcome / result notes.
+ * Search, filter, add, open, clear, and jump to evidence export.
  */
 
 import {
@@ -12,7 +12,7 @@ import {
   getActiveCase,
   clearCase,
   reopenCase,
-  updateCase,
+  resetStore,
   seedDemoIfEmpty,
 } from './data.js'
 
@@ -45,7 +45,12 @@ function statusClass(status) {
   return 'border-border-strong text-mist'
 }
 
-export function mountCases(root) {
+/**
+ * @param {HTMLElement} root
+ * @param {{ onNavigate?: (view: string) => void }} [options]
+ */
+export function mountCases(root, options = {}) {
+  const { onNavigate } = options
   seedDemoIfEmpty()
 
   let query = ''
@@ -59,14 +64,7 @@ export function mountCases(root) {
       if (statusFilter !== 'all' && c.status !== statusFilter) return false
       if (severityFilter !== 'all' && c.severity !== severityFilter) return false
       if (!q) return true
-      const hay = [
-        c.title,
-        c.status,
-        c.severity,
-        c.outcome,
-        c.outcomeNotes,
-        c.id,
-      ]
+      const hay = [c.title, c.status, c.severity, c.outcome, c.outcomeNotes, c.id]
         .filter(Boolean)
         .join(' ')
         .toLowerCase()
@@ -83,9 +81,12 @@ export function mountCases(root) {
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
             <h1 class="text-2xl font-semibold text-steel tracking-tight">Cases</h1>
-            <p class="mt-1 text-sm text-mist">Search, filter, open, add, and clear cases with outcome notes.</p>
+            <p class="mt-1 text-sm text-mist">Search, filter, open, add, clear, and export. Data persists in this browser.</p>
           </div>
-          <button type="button" id="btn-add-case" class="btn-primary">New case</button>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-reset-demo" class="btn-primary text-mist">Reset demo data</button>
+            <button type="button" id="btn-add-case" class="btn-primary">New case</button>
+          </div>
         </div>
 
         <div class="rounded-lg border border-border bg-panel p-4 flex flex-col lg:flex-row gap-3 lg:items-end">
@@ -139,7 +140,9 @@ export function mountCases(root) {
                           ${
                             c.outcome
                               ? `<div class="text-[11px] text-mist mt-0.5">Outcome: ${escapeHtml(c.outcome)}${
-                                  c.outcomeNotes ? ` — ${escapeHtml(c.outcomeNotes.slice(0, 80))}${c.outcomeNotes.length > 80 ? '…' : ''}` : ''
+                                  c.outcomeNotes
+                                    ? ` — ${escapeHtml(c.outcomeNotes.slice(0, 80))}${c.outcomeNotes.length > 80 ? '…' : ''}`
+                                    : ''
                                 }</div>`
                               : ''
                           }
@@ -153,6 +156,7 @@ export function mountCases(root) {
                         <td class="px-3 py-3">
                           <div class="flex flex-wrap gap-2">
                             <button type="button" data-open="${c.id}" class="text-xs px-2 py-1 rounded border border-border text-steel hover:border-brick/50">Open</button>
+                            <button type="button" data-export="${c.id}" class="text-xs px-2 py-1 rounded border border-border text-steel hover:border-brick/50">Export</button>
                             ${
                               c.status === CASE_STATUS.OPEN
                                 ? `<button type="button" data-clear="${c.id}" class="text-xs px-2 py-1 rounded border border-border text-mist hover:border-brick/50 hover:text-steel">Clear</button>`
@@ -243,10 +247,25 @@ export function mountCases(root) {
       render()
     })
 
+    root.querySelector('#btn-reset-demo')?.addEventListener('click', () => {
+      if (!window.confirm('Clear all local cases and restore the demo case?')) return
+      resetStore()
+      seedDemoIfEmpty()
+      render()
+    })
+
     root.querySelectorAll('[data-open]').forEach((btn) => {
       btn.addEventListener('click', () => {
         setActiveCase(btn.getAttribute('data-open'))
         render()
+      })
+    })
+
+    root.querySelectorAll('[data-export]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setActiveCase(btn.getAttribute('data-export'))
+        if (typeof onNavigate === 'function') onNavigate('export')
+        else render()
       })
     })
 

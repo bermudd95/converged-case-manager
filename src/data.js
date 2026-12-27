@@ -1,5 +1,5 @@
 /**
- * CaseFrame — in-memory data model
+ * CaseFrame — data model with localStorage persistence
  * Synthetic / demo data only. Not for production use.
  */
 
@@ -31,6 +31,8 @@ export const CASE_OUTCOMES = {
   OTHER: 'other',
 }
 
+const STORAGE_KEY = 'caseframe_v1'
+
 /** @type {{ cases: Array, activeCaseId: string | null }} */
 const store = {
   cases: [],
@@ -40,6 +42,38 @@ const store = {
 function uid(prefix = 'id') {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`
 }
+
+function persist() {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        cases: store.cases,
+        activeCaseId: store.activeCaseId,
+        savedAt: new Date().toISOString(),
+      })
+    )
+  } catch {
+    // Quota or private mode — keep in-memory only
+  }
+}
+
+function loadFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (!raw) return false
+    const data = JSON.parse(raw)
+    if (!data || !Array.isArray(data.cases)) return false
+    store.cases = data.cases
+    store.activeCaseId = data.activeCaseId || (data.cases[0] && data.cases[0].id) || null
+    return store.cases.length > 0
+  } catch {
+    return false
+  }
+}
+
+/** Load once on module init */
+loadFromStorage()
 
 export function getStore() {
   return store
@@ -60,6 +94,7 @@ export function getActiveCase() {
 
 export function setActiveCase(caseId) {
   store.activeCaseId = caseId
+  persist()
   return getActiveCase()
 }
 
@@ -79,6 +114,7 @@ export function createCase({ title = 'New Case', severity = 'medium' } = {}) {
   }
   store.cases.unshift(c)
   store.activeCaseId = c.id
+  persist()
   return c
 }
 
@@ -89,6 +125,7 @@ export function updateCase(caseId, patch) {
   if (patch.severity != null) c.severity = patch.severity
   if (patch.status != null) c.status = patch.status
   c.updatedAt = new Date().toISOString()
+  persist()
   return c
 }
 
@@ -105,6 +142,7 @@ export function clearCase(caseId, { outcome, outcomeNotes = '', status = CASE_ST
   c.outcomeNotes = String(outcomeNotes || '').trim() || null
   c.closedAt = new Date().toISOString()
   c.updatedAt = c.closedAt
+  persist()
   return c
 }
 
@@ -116,6 +154,7 @@ export function reopenCase(caseId) {
   c.outcomeNotes = null
   c.closedAt = null
   c.updatedAt = new Date().toISOString()
+  persist()
   return c
 }
 
@@ -139,6 +178,7 @@ export function addEvent(input) {
 
   c.events.push(event)
   c.updatedAt = new Date().toISOString()
+  persist()
   return event
 }
 
@@ -154,10 +194,22 @@ export function getEventsForCase(caseId) {
   return [...c.events].sort((a, b) => a.timestamp.localeCompare(b.timestamp))
 }
 
+/** Wipe persisted store (demo / reset) */
+export function resetStore() {
+  store.cases = []
+  store.activeCaseId = null
+  try {
+    localStorage.removeItem(STORAGE_KEY)
+  } catch {
+    /* ignore */
+  }
+}
+
 /** Seed one demo case so the UI is not empty on first load */
 export function seedDemoIfEmpty() {
   if (store.cases.length > 0) return
   const c = createCase({ title: 'Demo — multi-source intake', severity: 'medium' })
+  // createCase already persisted; add events (each persists)
   addEvent({
     type: EVENT_TYPES.BADGE,
     timestamp: new Date(Date.now() - 3600000).toISOString(),
@@ -198,4 +250,5 @@ export function seedDemoIfEmpty() {
     },
   })
   store.activeCaseId = c.id
+  persist()
 }

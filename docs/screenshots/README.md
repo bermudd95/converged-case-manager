@@ -1,12 +1,10 @@
 # Screenshots
 
-Captured from the live deploy at https://converged-case-manager.vercel.app (v0.6).
+Captured from the live deploy: [https://converged-case-manager.vercel.app](https://converged-case-manager.vercel.app) (v0.6).
 
 | File | View |
 |------|------|
-| `01-cases.png` | Cases list |
-| `02-timeline.png` | Timeline |
-| `03-correlation.png` | Correlation |
-| `04-intake.png` | Intake |
-
-Replace these files with the PNGs from a local capture if the binary upload did not land; images are also under the portfolio artifacts path during authoring.
+| `01-cases.PNG` | Cases list — search, filter, open, export, clear |
+| `02-timeline.PNG` | Timeline — chronological events with gaps |
+| `03-correlation.PNG` | Correlation — time, identity, location links |
+| `04-intake.PNG` | Intake — badge, POS, camera, notes |

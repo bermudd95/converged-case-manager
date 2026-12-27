@@ -4,15 +4,12 @@ Multi-source incident intake, timelines, correlation, case disposition, and evid
 
 ## Status
 
-**v0.5 — full core workflow**
+**v0.6**
 
-- Shell + dark SOC design system
-- In-memory case store + demo seed
-- **Cases** — search, status/severity filters, add, open, clear with outcome + result notes, reopen
-- **Intake** — badge, POS, camera, notes → active case
-- **Timeline** — chronological narrative, gaps, span
-- **Correlation** — time / identity / location leads
-- **Export** — JSON + Markdown packages (metadata, events, correlation links)
+- **localStorage persistence** — cases, events, outcomes, and active selection survive refresh
+- **Cases → Export** — Export action on each row sets the active case and opens the Export view
+- **Reset demo data** — clear browser store and reseed the demo case
+- Full workflow: Cases · Intake · Timeline · Correlation · Export
 
 ## Stack
 
@@ -34,11 +31,20 @@ Multi-source incident intake, timelines, correlation, case disposition, and evid
 
 | Module | Status |
 |--------|--------|
-| Cases | **Live** — search, filter, add, clear/outcome, reopen |
+| Cases | **Live** — search, filter, add, clear/outcome, reopen, export |
 | Intake | **Live** |
 | Timeline | **Live** |
 | Correlation | **Live** |
 | Evidence export | **Live** — JSON + Markdown |
+
+## Persistence
+
+Key: `caseframe_v1` in `localStorage`.
+
+- Loads on startup
+- Saves after create, event add, clear, reopen, active-case change
+- First visit (empty store) seeds the demo case
+- **Reset demo data** on the Cases view wipes the key and reseeds
 
 ## Case disposition
 
@@ -47,8 +53,6 @@ When clearing a case you record:
 - **Outcome** — substantiated · unfounded · inconclusive · referred · other
 - **Disposition** — cleared or closed
 - **Result notes** — free-text findings / referral summary
-
-Cases can be reopened (outcome fields reset).
 
 ## Correlation rules
 

@@ -8,7 +8,7 @@ import { mountLinks } from './links.js'
 
 /**
  * CaseFrame — Converged Investigations Case Manager
- * v0.7 — Link analysis entity graph
+ * v0.7.1 — mobile-friendly shell
  */
 
 const app = document.querySelector('#app')
@@ -19,40 +19,41 @@ function shell(activeView = 'cases') {
     const cls = isActive
       ? 'text-steel border-b-2 border-brick pb-0.5'
       : 'text-mist hover:text-steel transition-colors'
-    return `<button type="button" data-nav="${id}" class="${cls} text-sm">${label}</button>`
+    return `<button type="button" data-nav="${id}" class="${cls} text-xs sm:text-sm whitespace-nowrap shrink-0">${label}</button>`
   }
 
   app.innerHTML = `
     <div class="min-h-screen flex flex-col bg-ink bg-grid">
       <header class="border-b border-border bg-panel/80 backdrop-blur-sm sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-          <div class="flex items-center gap-3 shrink-0">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 sm:py-0 sm:h-14 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="flex items-center gap-2 sm:gap-3 shrink-0">
             <div class="w-7 h-7 rounded border border-border-strong flex items-center justify-center">
               <span class="text-brick text-xs font-mono font-bold tracking-tight">CF</span>
             </div>
-            <div class="flex flex-col leading-none">
+            <div class="flex flex-col leading-tight">
               <span class="text-steel font-semibold text-sm tracking-wide">CaseFrame</span>
               <span class="text-mist text-[10px] uppercase tracking-widest">Converged Investigations</span>
             </div>
+            <span class="text-mist/40 text-[10px] font-mono ml-auto sm:hidden">v0.7</span>
           </div>
-          <nav class="flex items-center gap-3 sm:gap-4 overflow-x-auto">
+          <nav class="flex items-center gap-3 sm:gap-4 overflow-x-auto pb-1 sm:pb-0 -mx-1 px-1">
             ${nav('cases', 'Cases')}
             ${nav('intake', 'Intake')}
             ${nav('timeline', 'Timeline')}
             ${nav('correlation', 'Correlation')}
             ${nav('links', 'Links')}
             ${nav('export', 'Export')}
-            <span class="text-mist/40 text-xs font-mono hidden md:inline">v0.7</span>
+            <span class="text-mist/40 text-xs font-mono hidden md:inline shrink-0">v0.7</span>
           </nav>
         </div>
       </header>
 
-      <main id="view" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8"></main>
+      <main id="view" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-8"></main>
 
-      <footer class="border-t border-border py-4">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-mist/60 font-mono">
-          <span>CaseFrame · converged investigations workbench</span>
-          <span>Portfolio project · not for production use</span>
+      <footer class="border-t border-border py-3 sm:py-4">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-xs text-mist/60 font-mono leading-snug">
+          <span>CaseFrame · portfolio project</span>
+          <span>Synthetic data · not for production use</span>
         </div>
       </footer>
     </div>
@@ -64,8 +65,8 @@ function shell(activeView = 'cases') {
     app.querySelectorAll('[data-nav]').forEach((btn) => {
       const on = btn.getAttribute('data-nav') === name
       btn.className = on
-        ? 'text-steel border-b-2 border-brick pb-0.5 text-sm'
-        : 'text-mist hover:text-steel transition-colors text-sm'
+        ? 'text-steel border-b-2 border-brick pb-0.5 text-xs sm:text-sm whitespace-nowrap shrink-0'
+        : 'text-mist hover:text-steel transition-colors text-xs sm:text-sm whitespace-nowrap shrink-0'
     })
 
     if (name === 'cases') return mountCases(view, { onNavigate: show })
